@@ -13,9 +13,9 @@ def load_model_and_tokenizer(model_path, method):
     elif method == "bnb_nf4":
         quantization_config = BitsAndBytesConfig(**BNB_NF4_CONFIG)
     elif method == "awq":
-        quantization_config = AwqConfig(backend="torch_awq")
+        quantization_config = AwqConfig(backend="gemm")
     elif method == "gptq":
-        quantization_config = GPTQConfig(bits=4, backend="gptq_torch")
+        quantization_config = GPTQConfig(bits=4, backend="auto")
     else:
         raise ValueError(f"Unknown method: {method}")
 
