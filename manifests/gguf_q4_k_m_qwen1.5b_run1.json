@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-08-30T23:29:52.786341+00:00",
+  "git_commit": null,
+  "model_key": "qwen1.5b",
+  "method": "gguf_q4_k_m",
+  "run": 1,
+  "hyperparameters": {
+    "n_warmup": 2,
+    "n_reps": 3,
+    "max_new_tokens": 100
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver_version": "595.84",
+    "memory_total": "6141 MiB"
+  },
+  "library_versions": {
+    "torch": "2.13.0",
+    "transformers": "5.16.1",
+    "accelerate": "1.14.0",
+    "bitsandbytes": "0.50.2",
+    "autoawq": "0.2.9",
+    "gptqmodel": "7.3.5",
+    "llama_cpp_python": "0.3.35",
+    "datasets": "5.0.1"
+  }
+}

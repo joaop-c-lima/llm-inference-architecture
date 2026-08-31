@@ -1,0 +1,12 @@
+A perplexidade é uma métrica usada para avaliar modelos de linguagem, medindo o quão bem um modelo prevê uma amostra de texto. Quanto menor a perplexidade, melhor o modelo consegue prever a distribuição real dos dados observados.
+A quantização de modelos de linguagem reduz a precisão numérica dos pesos, trocando representações em ponto flutuante de 16 ou 32 bits por representações inteiras de 8 ou 4 bits, o que diminui o consumo de memória e pode acelerar a inferência.
+O cache de chave-valor, ou KV-cache, armazena representações intermediárias de tokens já processados durante a geração de texto, evitando recomputação e permitindo que a geração autoregresiva seja feita de forma incremental.
+Algoritmos de ordenação como quicksort e merge sort têm complexidade de tempo médio O(n log n), enquanto bubble sort tem complexidade O(n²) no pior caso, o que o torna impraticável para conjuntos de dados grandes.
+A Revolução Industrial, iniciada na Inglaterra no século XVIII, transformou processos de manufatura através da introdução de máquinas a vapor, fábricas e novos métodos de produção em larga escala.
+Redes neurais profundas são compostas por múltiplas camadas de neurônios artificiais, cada uma aplicando uma transformação não linear sobre a entrada recebida da camada anterior.
+O sistema imunológico humano é composto por uma rede complexa de células, tecidos e órgãos que trabalham juntos para proteger o corpo contra infecções e substâncias nocivas.
+A criptografia de chave pública utiliza um par de chaves, uma pública e uma privada, permitindo comunicação segura entre partes sem que uma chave secreta precise ser compartilhada previamente.
+O sistema solar é composto por oito planetas que orbitam o Sol, além de luas, asteroides, cometas e outros corpos menores, todos mantidos em órbita pela força gravitacional.
+A álgebra abstrata estuda estruturas algébricas como grupos, anéis e corpos, generalizando propriedades encontradas em sistemas numéricos familiares para contextos mais amplos.
+Bancos de dados relacionais organizam informações em tabelas conectadas por chaves primárias e estrangeiras, permitindo consultas complexas através da linguagem SQL.
+A anatomia humana estuda a estrutura do corpo, incluindo ossos, músculos, órgãos e sistemas, e sua organização hierárquica desde o nível celular até o nível dos sistemas completos.

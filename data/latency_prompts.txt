@@ -1,0 +1,4 @@
+Qual é a capital da França?
+Explique o conceito de recursão em programação e dê um exemplo prático em Python.
+Resuma em três parágrafos as principais causas e consequências da Revolução Industrial, considerando os impactos econômicos, sociais e tecnológicos que ela provocou na Europa e, posteriormente, no restante do mundo.
+Escreva uma análise detalhada comparando três algoritmos de ordenação (bubble sort, merge sort e quick sort) em termos de complexidade de tempo no melhor, médio e pior caso, complexidade de espaço, estabilidade, e cenários práticos onde cada um seria a escolha mais adequada, incluindo exemplos de código em Python para ilustrar a implementação de cada abordagem.
