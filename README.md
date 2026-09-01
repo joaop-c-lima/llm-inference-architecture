@@ -117,6 +117,11 @@ hf auth login
 
 ### GGUF (opcional, só se for usar o método `gguf_q4_k_m`)
 
+`pip install -r requirements.txt` instala o `llama-cpp-python` **sem suporte a CUDA** — cai silenciosamente pra CPU, ~30x mais lento e sem erro nenhum avisando. Reinstale com:
+```bash
+CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python --force-reinstall --no-cache-dir
+```
+
 ```bash
 git clone https://github.com/ggerganov/llama.cpp third_party/llama.cpp
 cmake -S third_party/llama.cpp -B third_party/llama.cpp/build -DGGML_CUDA=on

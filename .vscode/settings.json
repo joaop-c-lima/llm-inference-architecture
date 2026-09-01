@@ -1,0 +1,38 @@
+{
+  "latex-workshop.latex.outDir": "%DIR%/.build",
+  "latex-workshop.latex.tools": [
+    {
+      "name": "pdflatex",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-output-directory=%OUTDIR%",
+        "%DOC%"
+      ]
+    },
+    {
+      "name": "bibtex",
+      "command": "bash",
+      "args": [
+        "-c",
+        "cd '%OUTDIR%' && BIBINPUTS='%DIR%:' bibtex %DOCFILE%"
+      ]
+    },
+    {
+      "name": "copyPdfToRoot",
+      "command": "cp",
+      "args": ["%OUTDIR%/%DOCFILE%.pdf", "%DIR%/%DOCFILE%.pdf"]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "pdflatex + bibtex + copy PDF",
+      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex", "copyPdfToRoot"]
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "pdflatex + bibtex + copy PDF",
+  "latex-workshop.latex.autoClean.run": "onBuilt",
+  "latex-workshop.latex.clean.subfolder.enabled": true
+}

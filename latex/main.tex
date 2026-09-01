@@ -1,0 +1,130 @@
+\documentclass{beamer}
+\usetheme{Madrid}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+
+\title{O Modelo Não Cabe na Memória}
+\subtitle{Quantização do Qwen2.5 para Inferência em GPUs com VRAM Limitada}
+\author{João Pedro Lima}
+\institute{Instituto de Computação -- UFF}
+\date{\today}
+
+\bibliographystyle{plain}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Ambiente do experimento}
+  \begin{block}{Validação local}
+    Notebook pessoal --- GPU NVIDIA RTX 4050 Laptop (6GB VRAM) \\
+    Usado para validar o pipeline completo no modelo pequeno (Qwen2.5-1.5B-Instruct)
+  \end{block}
+
+  \vspace{1em}
+
+  \begin{block}{Execução do modelo alvo}
+    RunPod (nuvem) --- GPU NVIDIA A40 (48GB VRAM) \\
+    Usado para rodar os 5 métodos no modelo alvo (Qwen2.5-14B-Instruct)
+  \end{block}
+
+  \vspace{1em}
+
+  \textbf{Custo do aluguel}: US\$~6,69 $\approx$ R\$~34,42 \\
+  \small (cotação de \today, US\$1 $\approx$ R\$5,15 --- inclui reinício da instância após migração de hardware da provedora)
+\end{frame}
+
+\begin{frame}{bnb / NF4}
+  \begin{itemize}
+    \item Quantiza \textbf{on-the-fly} no carregamento — sem etapa de calibração nem checkpoint separado
+    \item Formato \textbf{NormalFloat4}, proposto em \cite{dettmers2023qlora}: assume que os pesos seguem aproximadamente uma distribuição normal e distribui os níveis de quantização de acordo
+    \item Pesos ficam em 4-bit; multiplicações são desempacotadas para FP16 em tempo de execução
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{AWQ}
+  \begin{itemize}
+    \item \textbf{Activation-aware Weight Quantization} \cite{lin2023awq}: identifica, via um pequeno corpus de calibração, quais pesos mais influenciam ativações de alta magnitude
+    \item Esses pesos "importantes" são preservados com mais precisão relativa durante a quantização
+    \item Recomendação oficial da documentação do Qwen2.5 para este modelo
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{GPTQ}
+  \begin{itemize}
+    \item O método de \cite{frantar2022gptq} usa uma \textbf{aproximação da matriz Hessiana} para decidir a ordem e a magnitude dos ajustes de quantização, camada por camada
+    \item Corrige o erro introduzido em cada peso já quantizado nos pesos restantes da mesma camada
+    \item Neste trabalho, sempre \textbf{W4A16} — W4A4 é conhecido por colapsar a perplexidade em modelos Qwen2.5 menores
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{GGUF Q4\_K\_M}
+  \begin{itemize}
+    \item \textbf{k-quants}: quantização não uniforme — a maioria dos tensores em 4-bit, camadas mais sensíveis (ex. \texttt{attn\_v}, \texttt{ffn\_down}) em 6-bit
+    \item Único método fora do ecossistema PyTorch/Transformers: roda via \texttt{llama.cpp} / \texttt{llama-cpp-python} \cite{ggerganov2023llamacpp}
+    \item Formato de engenharia da comunidade \texttt{llama.cpp} — sem paper formal associado
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Protocolo de avaliação}
+  \begin{itemize}
+    \item \textbf{Memória}: VRAM de pico (carregamento e geração), via \texttt{nvidia-smi}
+    \item \textbf{Latência/throughput}: TTFT e tokens/s em regime estável
+    \item \textbf{Qualidade intrínseca}: perplexidade (WikiText-2)
+    \item \textbf{Qualidade extrínseca}: acurácia MMLU (5 matérias, 5-shot)
+  \end{itemize}
+  \vspace{1em}
+  N=30 repetições por prompt, \textbf{3 execuções independentes} por (modelo, método) — captura variância de sistema
+\end{frame}
+
+\begin{frame}{Resultados — Qwen2.5-14B-Instruct}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Método & VRAM (GB) & tok/s & Perplex. & Acurácia \\
+    \midrule
+    FP16 (baseline) & 28.5 & 17.6 & 5.31 & 74\% \\
+    bnb/NF4 & 10.6 & 18.1 & 5.66 & 72\% \\
+    AWQ & 9.9 & 17.4 & 5.69 & 69\% \\
+    GPTQ & 10.0 & 21.5 & 5.93 & 69\% \\
+    \textbf{GGUF Q4\_K\_M} & \textbf{9.2} & \textbf{54.3} & \textbf{5.54} & \textbf{77\%} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1em}
+  
+  \small Todos os 4 métodos quantizados couberam sob 12GB naturalmente — sem precisar de limite artificial de VRAM
+\end{frame}
+
+\begin{frame}{Critério de aceitação e escolha final}
+  \begin{block}{Critério definido}
+    Aceita-se até 5\% de aumento em perplexidade e até 2 pontos percentuais de queda em acurácia, em troca de caber em 12GB
+  \end{block}
+  \begin{itemize}
+    \item GGUF Q4\_K\_M: +4.3\% perplexidade, +3pp acurácia --- \textbf{passa}
+    \item bnb/NF4: +6.6\% perplexidade, -2pp acurácia --- no limite
+    \item AWQ e GPTQ: acima de 7\% de perplexidade, -5pp --- não passam
+  \end{itemize}
+  \vspace{1em}
+  \textbf{Configuração escolhida: GGUF Q4\_K\_M} --- mais rápido, menos VRAM, e dentro do critério de qualidade
+\end{frame}
+
+\begin{frame}{Limitações e lições aprendidas}
+  \begin{itemize}
+    \item AWQ e GPTQ exigem o modelo FP16 completo em VRAM só para calibrar --- quantizar o 32B não coube numa GPU de 48GB
+    \item Kernels compilados (Marlin/GEMM) dependem de alinhamento exato entre \texttt{nvcc} e a versão do \texttt{torch}
+    \item Migração de hardware na nuvem pode descartar dados fora do disco persistente
+    \item Resultados de VRAM/latência são específicos do hardware testado --- não generalizam sem novo experimento
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Referências}
+  \tiny
+  \bibliography{references}
+\end{frame}
+
+\end{document}

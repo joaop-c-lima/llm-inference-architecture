@@ -5,6 +5,7 @@ accelerate==1.14.0
 bitsandbytes==0.50.2
 autoawq==0.2.9
 gptqmodel==7.3.5
+optimum
 llama-cpp-python==0.3.35
 datasets==5.0.1
 huggingface_hub[cli]==1.29.0

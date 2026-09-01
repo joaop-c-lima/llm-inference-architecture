@@ -4,3 +4,10 @@ __pycache__/
 models/
 third_party/
 logs/
+latex/.build/
+CLOUD_NOTES.md
+roadmap.pdf
+aula-1-inferencia-local.pdf
+cloud_export/
+export/
+export.zip
